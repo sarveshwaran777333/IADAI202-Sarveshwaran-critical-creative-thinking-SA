@@ -24,11 +24,11 @@ GW_CSS = r"""<style>
 @keyframes gwLetter{0%,100%{transform:rotateX(0) rotateY(0) translateZ(0)}50%{transform:rotateX(-14deg) rotateY(12deg) translateZ(14px)}}
 html,body,.stApp{font-family:'Bricolage Grotesque',system-ui,sans-serif;color-scheme:dark}
 [data-testid="stIconMaterial"],.material-icons,.material-symbols-rounded{font-family:'Material Symbols Rounded'!important}
-html,body{background:#06130c}
+html{background:#06130c}
+body{background:transparent!important}
 .stApp,[data-testid="stAppViewContainer"],[data-testid="stMain"]{background:transparent!important}
-#root,.stApp{position:relative;z-index:2}
-#gw-bg{position:fixed;inset:0;z-index:0;pointer-events:none}
-#gw-bg canvas{display:block;width:100%!important;height:100%!important}
+#gw-bg{position:fixed;inset:0;z-index:-1;pointer-events:none}
+#gw-bg canvas{display:block;width:100%!important;height:100%!important;background:transparent!important}
 body.gw-nothree #gw-bg{background:linear-gradient(120deg,#06130c,#0f4a2c,#0c3a4a,#06130c);background-size:300% 300%;animation:gwFb 16s ease infinite}
 iframe[height="0"]{display:none}
 [data-testid="stElementContainer"]:has(>iframe[height="0"]){height:0!important;margin:0!important;overflow:hidden;position:absolute}
@@ -39,7 +39,7 @@ p,label,li,.stCaption{color:#cfe6d2}
 a{color:#b7e07a}
 button:focus-visible,[role="radio"]:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #b7e07a!important;outline-offset:2px}
 #gw-progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:999999;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#b7e07a,#7fd1e0,#ff8fb1);box-shadow:0 0 14px rgba(183,224,122,.7)}
-#gw-cursor{position:fixed;top:0;left:0;width:340px;height:340px;z-index:2;pointer-events:none;border-radius:50%;background:radial-gradient(circle,rgba(183,224,122,.16),rgba(127,209,224,.06) 45%,transparent 70%);mix-blend-mode:screen}
+#gw-cursor{position:fixed;top:0;left:0;width:340px;height:340px;z-index:-1;pointer-events:none;border-radius:50%;background:radial-gradient(circle,rgba(183,224,122,.16),rgba(127,209,224,.06) 45%,transparent 70%);mix-blend-mode:screen}
 .hero{padding:26px 30px;border-radius:26px;margin-bottom:18px;background:linear-gradient(135deg,rgba(16,64,42,.78),rgba(8,30,22,.78));border:1px solid rgba(183,224,122,.3);backdrop-filter:blur(14px)}
 .hero-title{font-size:clamp(30px,5vw,56px);font-weight:800;letter-spacing:-.04em;line-height:1.05;color:#f1fbea}
 .hero-sub{margin:10px 0 14px;max-width:62ch;color:#b5d2bd}
@@ -1229,7 +1229,7 @@ GW_JS = r'''(function () {
   /* ---------- full-page 3D background: falling leaves, god-rays, torus-knot, fireflies ---------- */
   function initBG(T) {
     var r = new T.WebGLRenderer({ antialias: true, alpha: true });
-    r.setPixelRatio(Math.min(W.devicePixelRatio || 1, 1.5)); r.setSize(W.innerWidth, W.innerHeight); bg.appendChild(r.domElement);
+    r.setClearColor(0x000000, 0); r.setPixelRatio(Math.min(W.devicePixelRatio || 1, 1.5)); r.setSize(W.innerWidth, W.innerHeight); bg.appendChild(r.domElement);
     var sc = new T.Scene(); sc.fog = new T.FogExp2(0x06130c, 0.035);
     var cam = new T.PerspectiveCamera(60, W.innerWidth / W.innerHeight, 0.1, 100); cam.position.z = 14;
     sc.add(new T.HemisphereLight(0xd8fff0, 0x10301c, 1));
