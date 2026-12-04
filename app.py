@@ -1213,6 +1213,20 @@ GW_JS = r'''(function () {
   var W = window.parent || window, D = W.document;
   var REDUCE = W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches, SP = REDUCE ? 0.15 : 1;
   var S = { px: 0, py: 0, hover: false, scroll: 0, tt: null };
+  var LAYOUT = [
+    'html{background:#06130c!important}',
+    'body{background:transparent!important}',
+    '.stApp,[data-testid="stApp"],[data-testid="stAppViewContainer"],[data-testid="stMain"],[data-testid="stMainBlockContainer"]{background:transparent!important}',
+    '#gw-bg{position:fixed!important;top:0!important;left:0!important;width:100vw!important;height:100vh!important;z-index:-1!important;pointer-events:none!important;overflow:hidden!important;margin:0!important;padding:0!important}',
+    '#gw-bg canvas{position:absolute!important;top:0!important;left:0!important;width:100%!important;height:100%!important;display:block!important;background:transparent!important}',
+    '#gw-cursor{position:fixed!important;top:0!important;left:0!important;width:340px!important;height:340px!important;z-index:-1!important;pointer-events:none!important}',
+    '#gw-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:999999!important;pointer-events:none!important}',
+    '#gw-bot{position:fixed!important;right:18px!important;bottom:14px!important;left:auto!important;top:auto!important;width:130px!important;height:160px!important;z-index:999998!important;cursor:pointer}',
+    '#gw-bot canvas{width:130px!important;height:160px!important;display:block!important}',
+    '.gw-bubble{position:absolute;right:92px;top:8px;white-space:nowrap;padding:8px 14px;border-radius:16px 16px 4px 16px;background:#b7e07a;color:#06130c;font:600 13px system-ui,sans-serif;opacity:0;transform:translateX(10px) scale(.9);transition:.35s;pointer-events:none}',
+    '#gw-bot.gw-show .gw-bubble{opacity:1;transform:none}'
+  ].join('');
+  if (!D.getElementById('gw-style')) { var st = D.createElement('style'); st.id = 'gw-style'; st.textContent = LAYOUT; D.head.appendChild(st); }
   function el(id) { var e = D.getElementById(id); if (e) return e; e = D.createElement('div'); e.id = id; D.body.appendChild(e); return e; }
   var prog = el('gw-progress'), glow = el('gw-cursor'), bg = el('gw-bg');
   function calm() { return W.getComputedStyle(bg).display === 'none'; }
@@ -1362,9 +1376,12 @@ GW_JS = r'''(function () {
 
 
 def inject_js():
-    boot = ("<script>(function(){var P=window.parent;if(!P||P.__gwBooted)return;P.__gwBooted=true;"
-            "var s=P.document.createElement('script');s.textContent=" + json.dumps(GW_JS).replace("</", "<\\/") +
-            ";P.document.head.appendChild(s);})();</script>")
+    boot = ("<script>(function(){var P=window.parent;if(!P)return;"
+            "if(!P.__gwBooted){P.__gwBooted=true;var s=P.document.createElement('script');s.textContent=" + json.dumps(GW_JS).replace("</", "<\\/") +
+            ";P.document.head.appendChild(s);}"
+            "try{var f=window.frameElement;if(f){f.style.cssText='display:none!important;height:0;border:0';"
+            "var c=f.closest('[data-testid=\"stElementContainer\"]');if(c)c.style.cssText='height:0;margin:0;overflow:hidden;position:absolute'}}catch(e){}"
+            "})();</script>")
     try:
         components.html(boot, height=0)
     except Exception:
